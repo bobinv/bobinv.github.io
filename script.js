@@ -19,6 +19,94 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+const heroSlideshow = document.querySelector('[data-hero-slideshow]');
+const heroSlides = [...heroSlideshow.querySelectorAll('[data-hero-slide]')];
+const heroCaption = heroSlideshow.querySelector('[data-hero-caption]');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let visibleSlide = 0;
+let requestedSlide = 0;
+let slideshowTimer;
+let pointerInside = false;
+let slideshowHasFocus = false;
+let finishHeroFade;
+
+function showHeroImage(nextSlide) {
+  finishHeroFade?.();
+  const previousSlide = heroSlides[visibleSlide];
+  nextSlide.hidden = false;
+  if (typeof nextSlide.animate !== 'function') {
+    previousSlide.hidden = true;
+    return;
+  }
+
+  previousSlide.setAttribute('aria-hidden', 'true');
+  nextSlide.classList.add('is-fading-in');
+  const fade = nextSlide.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-in-out' });
+  finishHeroFade = () => {
+    previousSlide.hidden = true;
+    previousSlide.removeAttribute('aria-hidden');
+    nextSlide.classList.remove('is-fading-in');
+    fade.onfinish = null;
+    fade.cancel();
+    finishHeroFade = undefined;
+  };
+  fade.onfinish = finishHeroFade;
+}
+
+async function advanceHeroSlideshow() {
+  const index = (requestedSlide + 1) % heroSlides.length;
+  const nextSlide = heroSlides[index];
+  const timer = slideshowTimer;
+  requestedSlide = index;
+
+  try {
+    await nextSlide.decode();
+  } catch {
+    return;
+  }
+  if (timer !== slideshowTimer || index !== requestedSlide || index === visibleSlide) return;
+
+  showHeroImage(nextSlide);
+  visibleSlide = index;
+  heroCaption.textContent = nextSlide.dataset.heroSlide;
+}
+
+function scheduleHeroSlideshow() {
+  window.clearInterval(slideshowTimer);
+  slideshowTimer = undefined;
+  requestedSlide = visibleSlide;
+  if (!pointerInside && !slideshowHasFocus && !document.hidden && !reducedMotion.matches) {
+    slideshowTimer = window.setInterval(advanceHeroSlideshow, 4000);
+  }
+}
+
+heroSlideshow.addEventListener('pointerenter', (event) => {
+  if (event.pointerType === 'mouse') {
+    pointerInside = true;
+    scheduleHeroSlideshow();
+  }
+});
+heroSlideshow.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse') {
+    pointerInside = false;
+    scheduleHeroSlideshow();
+  }
+});
+heroSlideshow.addEventListener('focus', () => {
+  slideshowHasFocus = true;
+  scheduleHeroSlideshow();
+});
+heroSlideshow.addEventListener('blur', () => {
+  slideshowHasFocus = false;
+  scheduleHeroSlideshow();
+});
+document.addEventListener('visibilitychange', scheduleHeroSlideshow);
+reducedMotion.addEventListener?.('change', (event) => {
+  if (event.matches) finishHeroFade?.();
+  scheduleHeroSlideshow();
+});
+scheduleHeroSlideshow();
+
 const gallery = document.querySelector('#project-gallery');
 const galleryTitle = gallery.querySelector('#gallery-title');
 const galleryImage = gallery.querySelector('.gallery-image');
