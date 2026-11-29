@@ -67,3 +67,9 @@ The homepage uses the supplied transparent Evola symbol in a lightweight CSS 3D-
 
 ## Activate Evola
 The homepage symbol opens six clickable capability links when selected. It turns to face forward and stops while expanded; selecting it again resumes rotation. The links form a radial desktop layout and a two-column mobile grid. `activate-evola.css` and `activate-evola.js` are local, dependency-free assets.
+
+## Contact details
+
+- Phone: 0494 916 302 (click-to-call links use `tel:+61494916302`).
+- Email: evolasolutions@outlook.com.
+- The desktop contact bar, compact mobile call icon, footer and Contact page use `contact-info.css`. The enquiry form still submits directly to the existing Formspree endpoint.
