@@ -34,8 +34,16 @@ p { color: var(--body); font-size: 1.065rem; line-height: 1.66; }
 
 .container { width: min(calc(100% - 7.5rem), var(--container)); margin-inline: auto; }
 .section { padding-block: clamp(4.5rem, 7.5vw, 7.5rem); }
-.eyebrow { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1.25rem; color: var(--green-strong); font-size: 0.875rem; line-height: 1.35; font-weight: 750; text-transform: uppercase; letter-spacing: 0.125em; }
-.eyebrow span { width: 1.55rem; height: 0.16rem; background: #7d9f36; }
+.eyebrow {
+  margin-bottom: 1rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 0.2rem solid var(--lime);
+  color: var(--green-strong);
+  font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
 .skip-link { position: fixed; top: 0.65rem; left: 0.65rem; z-index: 5; padding: 0.7rem 1rem; transform: translateY(-160%); background: var(--white); }
 .skip-link:focus { transform: translateY(0); }
 
